@@ -1,0 +1,395 @@
+{
+  "title": "Penalty shoot-out",
+  "approval": {
+    "verdict": "approve",
+    "approved_at": "2026-11-13T18:46:01.044+01:00",
+    "reviewed_build": "2026-11-10T15:10:21.356Z",
+    "note": "User approved the visual plan with no further changes. Approval covers the design, not an implemented application."
+  },
+  "summary": "A quick, head-to-head football guessing game for phones and computers. **Release 1:** pass-and-play, solo against a random opponent, random starting player, and polished animated stadium reveals. **Later:** private invite links and a graphical coin toss to determine the starting player.\n\n**Confirmed rule:** each role uses its own viewpoint. Taker Right + keeper Left, taker Left + keeper Right, and Middle + Middle are saves. Every other pairing is a goal.\n\nThis is a clickable design storyboard, not the implemented game. Embedded vector animation demonstrates the visual direction: floodlit stadium, perspective pitch, goalkeeper dive, ball flight and impact effects. Direction labels remain in choice controls, not on the pitch graphic. Example scores, starting-player results and moves are fixed; production calculates them. Build with render-plan.mjs to retain the embedded graphical previews. No application code exists in the inspected workspace.\n\n**Review decisions applied:** random starter initially; graphical coin toss later; remote disconnects forfeit after a visible 60-second timeout; unused invites last until the host explicitly closes the room. All current review questions are answered.",
+  "requirements": "./requirements.json",
+  "scope": { "requirements": ["BR-1", "BR-2", "BR-3", "BR-4", "BR-5", "BR-6", "BR-7", "BR-8"] },
+  "prototype": { "app_name": "Penalty shoot-out", "device": "mobile" },
+  "start": "home",
+  "nav": [
+    { "label": "Play", "goto": "home" },
+    { "label": "Rules", "goto": "rules" },
+    { "label": "Later: online", "goto": "online" },
+    { "label": "Later: coin toss", "goto": "coin-toss" }
+  ],
+  "screens": [
+    {
+      "id": "home", "title": "One kick. Three choices.", "group": "Release 1", "satisfies": ["BR-1", "BR-2", "BR-5"],
+      "description": "Mobile-first example; the same controls expand into a centered game panel on desktop. Online multiplayer is explicitly a later release, not a working initial-release mode.",
+      "elements": [
+        { "id": "intro", "type": "text", "text": "Outguess your opponent. Five kicks each. One winner." },
+        { "id": "local", "type": "button", "label": "Two players - same device", "goto": "starting", "satisfies": ["BR-2", "BR-7-A"] },
+        { "id": "solo", "type": "button", "label": "Play against the computer", "goto": "starting#solo", "satisfies": ["BR-5-A", "BR-7-A"] },
+        { "id": "responsive", "type": "text", "text": "Play in your browser on a phone, tablet, or computer.", "satisfies": ["BR-1-A"] },
+        { "id": "rules", "type": "button", "label": "How to play", "variant": "secondary", "goto": "rules" }
+      ]
+    },
+    {
+      "id": "starting", "title": "Starting player selected", "group": "Release 1", "satisfies": ["BR-7"],
+      "description": "On each new match, randomly choose either player once and retain the result. These are fixed example outcomes, not fresh random draws when navigating the storyboard. Production uses the selected player identifier to initialize the same turn engine, including when the computer starts.",
+      "elements": [
+        { "id": "result", "type": "alert", "tone": "info", "text": "Random draw: Player 1 takes the first kick. Player 2 starts in goal.", "satisfies": ["BR-7-A"] },
+        { "id": "begin", "type": "button", "label": "Begin - Player 1 chooses privately", "goto": "taker" },
+        { "id": "later", "type": "button", "label": "Preview later graphical coin toss", "goto": "coin-toss", "variant": "secondary" }
+      ],
+      "states": [
+        { "id": "solo", "label": "Solo starting-player example", "elements": [
+          { "id": "result", "type": "alert", "tone": "info", "text": "Random draw: Computer takes the first kick. You start in goal.", "satisfies": ["BR-7-A"] },
+          { "id": "begin", "type": "button", "label": "Begin - choose your keeper move", "goto": "solo#keeper" }
+        ] }
+      ]
+    },
+    {
+      "id": "coin-toss", "title": "Later: the coin decides", "group": "Later release", "satisfies": ["BR-8"],
+      "description": "Later enhancement for match startup in all supported modes. Before the toss, faces are assigned to the two players. The sampled outcome determines the starting player; animation visualizes that single fixed outcome. No winner privilege or extra choice of roles is added. Replaying animation does not re-roll.",
+      "elements": [
+        { "id": "phase", "type": "badge", "label": "LATER - replaces the plain random-draw announcement" },
+        { "id": "faces", "type": "text", "text": "Heads: Player 1 starts. Tails: Player 2 starts." },
+        { "id": "coin", "type": "image", "label": "Coin toss: heads - Player 1 starts", "height": 260, "satisfies": ["BR-8-A"] },
+        { "id": "result", "type": "alert", "tone": "info", "text": "Example settled outcome: Heads. Player 1 takes the first kick.", "satisfies": ["BR-8-A"] },
+        { "id": "begin", "type": "button", "label": "Continue with Player 1 as taker", "goto": "taker" }
+      ]
+    },
+    {
+      "id": "rules", "title": "Read the opponent, not the labels", "group": "Release 1", "satisfies": ["BR-2", "BR-3", "BR-4"],
+      "elements": [
+        { "id": "viewpoints", "type": "alert", "tone": "info", "text": "Left and Right are YOUR left and right in your current role. The keeper faces the taker, so the labels mirror.", "satisfies": ["BR-3-A"] },
+        { "id": "matrix", "type": "table", "columns": ["Taker / Keeper", "Left", "Middle", "Right"], "rows": [["Left", "GOAL", "GOAL", "SAVE"], ["Middle", "GOAL", "SAVE", "GOAL"], ["Right", "SAVE", "GOAL", "GOAL"]], "satisfies": ["BR-3-A"] },
+        { "id": "privacy", "type": "text", "text": "Pick privately, lock your direction, then hand over the device. Look away while your opponent chooses.", "satisfies": ["BR-2-B"] },
+        { "id": "rules", "type": "text", "text": "Alternate taking kicks. Up to five each; stop early if a comeback is impossible. A tie after five each goes to sudden death: both players get a kick before a winner is decided.", "satisfies": ["BR-4-B", "BR-4-C"] },
+        { "id": "play", "type": "button", "label": "Let's play", "goto": "home" }
+      ]
+    },
+    {
+      "id": "taker", "title": "Player 1 - take your shot", "group": "Release 1", "role": "Penalty taker", "satisfies": ["BR-2", "BR-3", "BR-4"],
+      "description": "Kick 1 of the example match. In production, the three direction controls select a move and a separate Lock choice control commits it; that control stays disabled until a choice is selected. This storyboard uses one fixed example (Right) to demonstrate locking and handover.",
+      "elements": [
+        { "id": "score", "type": "stat", "label": "Player 1 : Player 2", "value": "0 : 0", "delta": "Regulation - kick 1", "satisfies": ["BR-4-A"] },
+        { "id": "roles", "type": "text", "text": "**Player 1:** taker. **Player 2:** goalkeeper. The random draw selected Player 1 in this example; either player may start.", "satisfies": ["BR-7-A"] },
+        { "id": "pitch", "type": "image", "label": "Stadium scene: taker - number 14 on jersey back; facing the goal; no direction-text overlay", "height": 280, "satisfies": ["BR-3-A", "BR-3-C"] },
+        { "id": "choice", "type": "radio", "label": "Choose where to shoot (your viewpoint)", "options": ["Left", "Middle", "Right"], "value": "Right", "satisfies": ["BR-2-A"] },
+        { "id": "lock", "type": "button", "label": "Lock example: Right", "goto": "handover", "satisfies": ["BR-2-B"] },
+        { "id": "example", "type": "text", "text": "Storyboard: changing the radio previews the control only; the walkthrough continues with Right." }
+      ]
+    },
+    {
+      "id": "handover", "title": "Choice locked. Pass the device.", "group": "Release 1", "layout": "plain", "satisfies": ["BR-2"],
+      "description": "The actual direction is absent. In the implemented game, back navigation must not reveal or edit a committed choice. A physical handover cannot prevent someone watching the first player; the UI instructs the other person to look away.",
+      "elements": [
+        { "id": "concealed", "type": "alert", "tone": "info", "text": "Player 1's choice is hidden. Player 1, look away now.", "satisfies": ["BR-2-B"] },
+        { "id": "recipient", "type": "heading", "text": "Player 2, you're in goal." },
+        { "id": "ready", "type": "button", "label": "I'm Player 2 - ready", "goto": "keeper", "satisfies": ["BR-2-B"] }
+      ]
+    },
+    {
+      "id": "keeper", "title": "Player 2 - make the save", "group": "Release 1", "role": "Goalkeeper", "satisfies": ["BR-2", "BR-3"],
+      "description": "Keeper viewpoint reverses the goal's physical sides compared with the taker's viewpoint. Example buttons commit and reveal a fixed scenario; production uses one selected direction and one Lock choice control.",
+      "elements": [
+        { "id": "hidden", "type": "badge", "label": "Taker's choice locked and hidden", "satisfies": ["BR-2-B"] },
+        { "id": "pitch", "type": "image", "label": "Stadium scene: keeper - number 1 on jersey back; facing the taker; no direction-text overlay", "height": 280, "satisfies": ["BR-3-A", "BR-3-C"] },
+        { "id": "hint", "type": "text", "text": "Choose YOUR left, middle, or right while facing the taker." },
+        { "id": "left", "type": "button", "label": "Lock Left - save example", "goto": "reveal#save", "satisfies": ["BR-2-A", "BR-3-A"] },
+        { "id": "middle", "type": "button", "label": "Lock Middle - goal example", "goto": "reveal", "satisfies": ["BR-2-A", "BR-3-A"] },
+        { "id": "right", "type": "button", "label": "Lock Right - goal example", "goto": "reveal", "satisfies": ["BR-2-A", "BR-3-A"] }
+      ]
+    },
+    {
+      "id": "reveal", "title": "Goal!", "group": "Release 1", "satisfies": ["BR-3", "BR-4"],
+      "description": "Replace the ASCII sketch with a polished 2D/2.5D vector stadium scene: floodlights, crowd silhouettes, perspective grass, marked penalty area, textured goal net and recognizable player silhouettes. Proposed choreography: brief anticipation, taker swing and ball flight, keeper dive or central block, then net ripple for a goal or glove-impact burst and deflection for a save. Shared camera is behind the taker; physical endpoints use normalized lanes. Result and both original move labels remain readable after motion. Embedded preview animates the fixed Right/Middle example; no outcome is exposed before both commits in production. Honor reduced motion with a static final scene and the same result text.",
+      "elements": [
+        { "id": "frame", "type": "image", "label": "Stadium reveal: goal - taker Right, keeper Middle", "height": 300, "satisfies": ["BR-3-B"] },
+        { "id": "outcome", "type": "alert", "tone": "success", "text": "GOAL! Taker: Right. Keeper: Middle. Different physical lanes.", "satisfies": ["BR-3-A", "BR-3-B"] },
+        { "id": "score", "type": "stat", "label": "Player 1 : Player 2", "value": "1 : 0", "satisfies": ["BR-4-A"] },
+        { "id": "history", "type": "text", "text": "Player 1: GOAL, pending, pending, pending, pending\n\nPlayer 2: pending, pending, pending, pending, pending", "satisfies": ["BR-4-A"] },
+        { "id": "next", "type": "button", "label": "Switch roles - Player 2 shoots", "goto": "switch", "satisfies": ["BR-4-A"] }
+      ],
+      "states": [
+        {
+          "id": "save", "label": "Save - mirrored directions", "satisfies": ["BR-3-A", "BR-3-B"],
+          "elements": [
+            { "id": "frame", "type": "image", "label": "Stadium reveal: save - taker Right, keeper Left", "height": 300, "satisfies": ["BR-3-B"] },
+            { "id": "outcome", "type": "alert", "tone": "info", "text": "SAVE! Taker: Right. Keeper: Left. Opposite role-relative labels, same physical lane.", "satisfies": ["BR-3-A", "BR-3-B"] },
+            { "id": "score", "type": "stat", "label": "Player 1 : Player 2", "value": "0 : 0", "satisfies": ["BR-4-A"] },
+            { "id": "history", "type": "text", "text": "Player 1: SAVE, pending, pending, pending, pending\n\nPlayer 2: pending, pending, pending, pending, pending", "satisfies": ["BR-4-A"] },
+            { "id": "next", "type": "button", "label": "Switch roles - Player 2 shoots", "goto": "switch" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "switch", "title": "Player 2 takes the next kick", "group": "Release 1", "satisfies": ["BR-2", "BR-4"],
+      "description": "The production loop repeats private taker selection, handover, keeper selection and reveal with the players swapped. This screen illustrates that handoff, then offers later-match snapshots without pretending to simulate a full match.",
+      "elements": [
+        { "id": "roles", "type": "alert", "tone": "info", "text": "Player 2: taker. Player 1: goalkeeper. Player 2 chooses privately next.", "satisfies": ["BR-4-A"] },
+        { "id": "next", "type": "button", "label": "Replay selection storyboard", "goto": "taker" },
+        { "id": "snapshots", "type": "text", "text": "Review later-match examples:" },
+        { "id": "early", "type": "button", "label": "Early victory example", "variant": "secondary", "goto": "winner" },
+        { "id": "tied", "type": "button", "label": "Tied after five each", "variant": "secondary", "goto": "sudden" }
+      ]
+    },
+    {
+      "id": "solo", "title": "You versus the computer", "group": "Release 1", "satisfies": ["BR-5", "BR-3", "BR-4"],
+      "description": "No handover. The same role-specific controls are reused when the human is goalkeeper. On commit, the computer independently samples one of three directions without consulting the human choice, then both moves are resolved by the shared engine. Example controls below navigate fixed reveal scenarios.",
+      "elements": [
+        { "id": "score", "type": "stat", "label": "You : Computer", "value": "0 : 0", "delta": "Example: human selected to start; you are the taker" },
+        { "id": "opponent", "type": "text", "text": "No mind-reading or learning: the computer guesses Left, Middle, or Right independently for every kick.", "satisfies": ["BR-5-A"] },
+        { "id": "choice", "type": "radio", "label": "Where will you shoot? Your viewpoint.", "options": ["Left", "Middle", "Right"], "value": "Right" },
+        { "id": "commit", "type": "button", "label": "Lock Right - sample computer Left", "goto": "solo#save", "satisfies": ["BR-5-A"] },
+        { "id": "shared", "type": "text", "text": "Five kicks each, alternating roles, early clinch, then paired sudden death if tied. Same rules as two-player mode.", "satisfies": ["BR-5-B"] }
+      ],
+      "states": [
+        {
+          "id": "save", "label": "Computer saves", "elements": [
+            { "id": "diagram", "type": "image", "label": "Stadium reveal: save - taker Right, keeper Left", "height": 300, "satisfies": ["BR-3-B"] },
+            { "id": "result", "type": "alert", "tone": "info", "text": "SAVE! You shot Right; computer dived Left from its own viewpoint." },
+            { "id": "next", "type": "button", "label": "Your turn in goal", "goto": "solo#keeper" }
+          ]
+        },
+        {
+          "id": "keeper", "label": "Human is goalkeeper", "elements": [
+            { "id": "roles", "type": "text", "text": "You: goalkeeper. Computer: taker. Score 0 : 0. This can be the first kick when the random draw selects Computer, or the next kick after your saved shot.", "satisfies": ["BR-7-A"] },
+            { "id": "view", "type": "alert", "tone": "info", "text": "Choose your direction while facing the computer taker. Your Left covers the taker's Right." },
+            { "id": "choice", "type": "radio", "label": "Where will you dive?", "options": ["Left", "Middle", "Right"], "value": "Middle" },
+            { "id": "commit", "type": "button", "label": "Lock Middle - sample computer Right", "goto": "solo#goal" }
+          ]
+        },
+        {
+          "id": "goal", "label": "Computer scores", "elements": [
+            { "id": "diagram", "type": "image", "label": "Stadium reveal: goal - computer taker Right, human keeper Middle", "height": 300, "satisfies": ["BR-3-B"] },
+            { "id": "result", "type": "alert", "tone": "success", "text": "GOAL for Computer. Computer shot Right; you stayed Middle. You 0 : 1 Computer." },
+            { "id": "next", "type": "button", "label": "Next kick - you shoot", "goto": "solo" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sudden", "title": "Sudden death", "group": "Release 1", "satisfies": ["BR-4"],
+      "elements": [
+        { "id": "score", "type": "stat", "label": "Player 1 : Player 2", "value": "3 : 3", "delta": "Five kicks each complete", "satisfies": ["BR-4-A"] },
+        { "id": "explain", "type": "alert", "tone": "info", "text": "Still level. Both players get one kick in each sudden-death pair. A lead after only the first kick does NOT end the match.", "satisfies": ["BR-4-C"] },
+        { "id": "first", "type": "button", "label": "Example: Player 1 scores kick 6", "goto": "sudden#reply" }
+      ],
+      "states": [
+        {
+          "id": "reply", "label": "Reply kick required", "elements": [
+            { "id": "score", "type": "stat", "label": "Player 1 : Player 2", "value": "4 : 3", "delta": "Kicks taken: 6 : 5" },
+            { "id": "wait", "type": "alert", "tone": "info", "text": "Player 2 must take kick 6. No winner yet.", "satisfies": ["BR-4-C"] },
+            { "id": "save", "type": "button", "label": "Player 2 is saved - match ends", "goto": "winner#sudden" },
+            { "id": "goal", "type": "button", "label": "Player 2 scores - another pair", "goto": "sudden#another", "variant": "secondary" }
+          ]
+        },
+        {
+          "id": "another", "label": "Another pair", "elements": [
+            { "id": "score", "type": "stat", "label": "Player 1 : Player 2", "value": "4 : 4", "delta": "Six kicks each" },
+            { "id": "continue", "type": "text", "text": "Still level after an equal number of kicks. Start sudden-death pair 2." },
+            { "id": "restart", "type": "button", "label": "Back to scenario overview", "goto": "home" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "winner", "title": "Player 1 wins!", "group": "Release 1", "satisfies": ["BR-4"],
+      "elements": [
+        { "id": "score", "type": "stat", "label": "Final score", "value": "3 : 0", "delta": "Three kicks each" },
+        { "id": "clinched", "type": "alert", "tone": "success", "text": "Early victory: Player 2 has two regulation kicks left and cannot reach Player 1's three goals.", "satisfies": ["BR-4-B"] },
+        { "id": "history", "type": "table", "columns": ["Player", "1", "2", "3", "4", "5"], "rows": [["Player 1", "GOAL", "GOAL", "GOAL", "Not taken", "Not taken"], ["Player 2", "SAVE", "SAVE", "SAVE", "Not taken", "Not taken"]], "satisfies": ["BR-4-A"] },
+        { "id": "home", "type": "button", "label": "Back to play modes", "goto": "home" }
+      ],
+      "states": [
+        {
+          "id": "sudden", "label": "Sudden-death winner", "elements": [
+            { "id": "score", "type": "stat", "label": "Player 1 wins", "value": "4 : 3", "delta": "Six kicks each" },
+            { "id": "winner", "type": "alert", "tone": "success", "text": "Player 1 wins after a completed sudden-death pair.", "satisfies": ["BR-4-C"] },
+            { "id": "home", "type": "button", "label": "Back to play modes", "goto": "home" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "online", "title": "Later release: invite a friend", "group": "Later release", "satisfies": ["BR-6"],
+      "description": "Future scope, not included in the initial release. The service and messages in System views are proposed contracts, not existing endpoints.",
+      "elements": [
+        { "id": "phase", "type": "badge", "label": "FUTURE - not in release 1" },
+        { "id": "host", "type": "button", "label": "Preview: create private game", "goto": "online#waiting", "satisfies": ["BR-6-A"] },
+        { "id": "join", "type": "button", "label": "Preview: open received invite", "goto": "online#joined", "variant": "secondary", "satisfies": ["BR-6-A"] }
+      ],
+      "states": [
+        {
+          "id": "waiting", "label": "Host waiting", "elements": [
+            { "id": "link", "type": "input", "label": "Illustrative invite link (not live)", "value": "https://game.example/join/opaque-invite-token", "satisfies": ["BR-6-A"] },
+            { "id": "wait", "type": "alert", "tone": "info", "text": "Share the link privately. Waiting for your friend. This unused invite remains valid until you explicitly close the room.", "satisfies": ["BR-6-D"] },
+            { "id": "joined", "type": "button", "label": "Simulate friend joining", "goto": "online#joined" },
+            { "id": "close", "type": "button", "label": "Close room and invalidate invite", "goto": "online#closed", "variant": "danger", "satisfies": ["BR-6-D"] }
+          ]
+        },
+        {
+          "id": "joined", "label": "Connected", "elements": [
+            { "id": "connected", "type": "alert", "tone": "success", "text": "Two players connected. Server assigns roles and the current kick." },
+            { "id": "privacy", "type": "text", "text": "Each device shows only its player's role and choices. After locking, wait for the other player. The server reveals both moves and the result together.", "satisfies": ["BR-6-B"] },
+            { "id": "wait", "type": "button", "label": "Preview: own move locked", "goto": "online#locked" },
+            { "id": "disconnect", "type": "button", "label": "Preview: opponent disconnects", "goto": "online#disconnected", "variant": "secondary" }
+          ]
+        },
+        {
+          "id": "locked", "label": "Waiting for opponent", "elements": [
+            { "id": "waiting", "type": "alert", "tone": "info", "text": "Your move is locked. Opponent's move remains hidden.", "satisfies": ["BR-6-B"] },
+            { "id": "reveal", "type": "button", "label": "Simulate both commits - shared result", "goto": "reveal" }
+          ]
+        },
+        {
+          "id": "disconnected", "label": "Visible reconnect deadline", "satisfies": ["BR-6-C"], "elements": [
+            { "id": "countdown", "type": "alert", "tone": "warning", "text": "Opponent disconnected. Reconnect within 60 seconds. Time remaining: 1:00 (fixed storyboard example; the live game counts down from the server deadline).", "satisfies": ["BR-6-C"] },
+            { "id": "paused", "type": "text", "text": "Pause new kicks while disconnected. Server tracks the deadline; refreshing does not extend it. No pending moves are revealed." },
+            { "id": "reconnect", "type": "button", "label": "Reconnect before deadline - resume", "goto": "online#joined" },
+            { "id": "expire", "type": "button", "label": "Simulate countdown expiry", "goto": "online#forfeit", "variant": "danger" }
+          ]
+        },
+        {
+          "id": "forfeit", "label": "Timeout forfeit", "elements": [
+            { "id": "result", "type": "alert", "tone": "success", "text": "You win by forfeit. Your opponent did not reconnect before the visible 60-second timeout expired.", "satisfies": ["BR-6-C"] },
+            { "id": "score", "type": "text", "text": "Keep the last played score and history; record a forfeit outcome separately. No invented penalty goal." },
+            { "id": "done", "type": "button", "label": "Back to play modes", "goto": "home" }
+          ]
+        },
+        {
+          "id": "closed", "label": "Invite closed by host", "elements": [
+            { "id": "message", "type": "alert", "tone": "warning", "text": "This room was closed by its host. The invite is no longer valid.", "satisfies": ["BR-6-D"] },
+            { "id": "back", "type": "button", "label": "Back to online preview", "goto": "online" }
+          ]
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "match-start", "title": "Choose a starting player once", "kind": "process", "satisfies": ["BR-7", "BR-8"],
+      "steps": [
+        { "id": "create", "kind": "start", "label": "Create a new match", "next": ["draw"] },
+        { "id": "draw", "label": "Sample one of the two players and persist the starter", "description": "Release 1 shows a plain announcement. Later, the same sampled outcome maps to a coin face; the graphical toss reveals it without drawing again.", "next": ["announce"], "satisfies": ["BR-7-A", "BR-8-A"] },
+        { "id": "announce", "label": "Announce starter; initialize taker and keeper", "next": ["play"], "satisfies": ["BR-7-A", "BR-8-A"] },
+        { "id": "play", "kind": "end", "label": "First private choice by the selected player, or random computer move in solo mode" }
+      ]
+    },
+    {
+      "id": "kick-lifecycle", "title": "Local kick: commit, conceal, reveal", "kind": "state", "initial": "taker-choice", "final": ["complete"], "satisfies": ["BR-2", "BR-3", "BR-4"],
+      "states": ["taker-choice", "handover", "keeper-choice", "reveal", "complete"],
+      "transitions": [
+        { "from": "taker-choice", "to": "handover", "on": "Lock taker move", "guard": "One valid direction selected", "effect": "Store move privately; clear direction from visible UI", "satisfies": ["BR-2-A", "BR-2-B"] },
+        { "from": "handover", "to": "keeper-choice", "on": "Keeper ready", "effect": "Display keeper-relative controls only", "satisfies": ["BR-3-A"] },
+        { "from": "keeper-choice", "to": "reveal", "on": "Lock keeper move", "guard": "One valid direction selected; both moves exist", "effect": "Normalize directions; resolve once; update history; show animation and text", "satisfies": ["BR-2-A", "BR-2-B", "BR-3-A", "BR-3-B"] },
+        { "from": "reveal", "to": "complete", "on": "Continue", "effect": "Evaluate match end; otherwise switch roles", "satisfies": ["BR-4-A"] }
+      ]
+    },
+    {
+      "id": "match-rules", "title": "Shoot-out winner evaluation after every resolved kick", "kind": "process", "satisfies": ["BR-4", "BR-5"],
+      "steps": [
+        { "id": "record", "label": "Record kick and goal if scored", "kind": "start", "next": ["regulation"], "satisfies": ["BR-4-A", "BR-5-B"] },
+        { "id": "regulation", "label": "Have both taken at least five kicks?", "kind": "decision", "next": [{ "to": "paired", "label": "Yes" }, { "to": "clinch", "label": "No" }] },
+        { "id": "clinch", "label": "Is one score greater than the other's score plus remaining regulation kicks?", "kind": "decision", "description": "Remaining regulation kicks = max(0, 5 - kicksTaken), evaluated separately for each player, including after unequal kick counts.", "next": [{ "to": "win", "label": "Yes" }, { "to": "next", "label": "No" }], "satisfies": ["BR-4-B"] },
+        { "id": "paired", "label": "Equal kicks taken AND unequal scores?", "kind": "decision", "next": [{ "to": "win", "label": "Yes" }, { "to": "next", "label": "No" }], "satisfies": ["BR-4-C"] },
+        { "id": "next", "label": "Switch taker and keeper; repeat private choices", "kind": "end", "description": "If regulation ended tied, label subsequent equal-kick pairs sudden death. In solo mode sample an independent random opponent move.", "satisfies": ["BR-4-A", "BR-5-A"] },
+        { "id": "win", "label": "Freeze match; show winner and final history", "kind": "end", "satisfies": ["BR-4-B", "BR-4-C"] }
+      ]
+    },
+    {
+      "id": "remote-round", "title": "Later: private-link match", "kind": "sequence", "satisfies": ["BR-6"],
+      "participants": ["Host browser", "Match service", "Guest browser"],
+      "steps": [
+        { "from": "Host browser", "to": "Match service", "label": "Create room", "satisfies": ["BR-6-A"] },
+        { "from": "Match service", "to": "Host browser", "label": "Invite URL and separate host credential", "reply": true },
+        { "from": "Guest browser", "to": "Match service", "label": "Redeem invite; claim second seat", "satisfies": ["BR-6-A"] },
+        { "from": "Host browser", "to": "Match service", "label": "Commit own move for kick N", "note": "Response acknowledges lock only; no opponent direction.", "satisfies": ["BR-6-B"] },
+        { "from": "Guest browser", "to": "Match service", "label": "Commit own move for kick N", "satisfies": ["BR-6-B"] },
+        { "from": "Match service", "to": "Host browser", "label": "Both committed: moves, result, score, next roles", "reply": true, "satisfies": ["BR-6-B"] },
+        { "from": "Match service", "to": "Guest browser", "label": "Same versioned authoritative result", "reply": true, "satisfies": ["BR-6-B"] }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "match", "name": "Match", "satisfies": ["BR-4", "BR-5", "BR-6"],
+      "description": "In-memory in release 1. Later the server owns remote match state. Scores derive from resolved kicks, not independently mutable counters.",
+      "fields": [
+        { "name": "mode", "type": "local | solo | remote (later)", "required": true, "satisfies": ["BR-5-A", "BR-6-A"] },
+        { "name": "players", "type": "Two fixed player identifiers", "required": true },
+        { "name": "starter", "type": "Player identifier sampled once per match", "required": true, "satisfies": ["BR-7-A", "BR-8-A"] },
+        { "name": "coinFace", "type": "heads | tails | null (later)", "description": "Visual representation of the persisted starter draw; cannot change on animation replay.", "satisfies": ["BR-8-A"] },
+        { "name": "taker", "type": "Player identifier", "required": true, "satisfies": ["BR-4-A"] },
+        { "name": "kicks", "type": "Ordered resolved Kick[]", "required": true, "satisfies": ["BR-4-A"] },
+        { "name": "status", "type": "regulation | sudden-death | finished", "required": true, "satisfies": ["BR-4-B", "BR-4-C"] },
+        { "name": "winner", "type": "Player identifier | null", "satisfies": ["BR-4-C"] },
+        { "name": "finishReason", "type": "shoot-out | forfeit | null", "description": "Later remote forfeits do not alter the played score.", "satisfies": ["BR-6-C"] },
+        { "name": "disconnectDeadline", "type": "Server timestamp | null (later)", "description": "Set to the server's disconnect-detection time plus 60 seconds; refreshing does not extend it.", "satisfies": ["BR-6-C"] },
+        { "name": "roomClosed", "type": "boolean (later)", "description": "Explicit host closure invalidates an unused invite; no automatic age expiry.", "satisfies": ["BR-6-D"] }
+      ],
+      "relations": [{ "to": "kick", "cardinality": "0..*", "label": "records" }]
+    },
+    {
+      "id": "kick", "name": "Kick", "satisfies": ["BR-2", "BR-3"],
+      "description": "Pending directions are private until both are committed. Keep role-relative labels and normalize only for comparison and reveal coordinates.",
+      "fields": [
+        { "name": "number", "type": "Positive integer", "required": true },
+        { "name": "takerMove", "type": "Left | Middle | Right | null", "satisfies": ["BR-2-A"] },
+        { "name": "keeperMove", "type": "Left | Middle | Right | null", "satisfies": ["BR-2-A"] },
+        { "name": "phase", "type": "awaiting-taker | handover | awaiting-keeper | reveal | complete", "required": true, "satisfies": ["BR-2-B"] },
+        { "name": "result", "type": "goal | save | null", "description": "Normalize to taker camera: Left=-1, Middle=0, Right=1. Mirror keeper lane by negating it. Save iff takerLane == -keeperLane.", "satisfies": ["BR-3-A"] }
+      ]
+    }
+  ],
+  "components": [
+    { "id": "web-ui", "name": "Responsive game UI", "kind": "frontend", "tech": "Browser UI; framework selection deferred to implementation", "description": "Role-relative controls, private handover, graphical shared reveal, starting-player announcement, score and kick history. Mobile-first; no backend needed for local and solo play.", "depends_on": ["engine", "random-opponent", "reveal-renderer"], "satisfies": ["BR-1", "BR-2", "BR-3", "BR-7"] },
+    { "id": "reveal-renderer", "name": "Stadium animation and later coin-toss renderer", "kind": "frontend", "tech": "Scalable vector scene and browser animation; no external assets required by the review preview", "description": "Polished stadium, perspective pitch, recognizable player silhouettes, ball flight, keeper dive, net ripple or save-impact effects and large readable result. Consumes resolved physical coordinates, never computes scores. Same reveal quality for local, solo and later remote modes. Reduced-motion static equivalent. Later adds a graphical coin toss driven by the persisted starter result.", "satisfies": ["BR-3-B", "BR-8-A"] },
+    { "id": "engine", "name": "Pure shoot-out engine", "kind": "library", "tech": "Typed deterministic game rules", "description": "One shared implementation for viewpoint normalization, one-time kick resolution, role switching, clinching and paired sudden death. Accepts moves as input, independent of UI and networking.", "satisfies": ["BR-3", "BR-4", "BR-5-B"] },
+    { "id": "random-opponent", "name": "Random opponent", "kind": "library", "description": "Uniform independent choice from three role-relative directions, injected as input to the same engine. Test with an injectable random source; never read the human choice to select a move.", "satisfies": ["BR-5-A"] },
+    { "id": "match-service", "name": "Later: authoritative match service", "kind": "service", "description": "Later phase only. Hosts two-player rooms, seat credentials, private pending moves and versioned results. Reuses engine; browser clients cannot inspect opponent moves before reveal. Persists a deadline 60 seconds after disconnect detection and emits visible countdown updates; reconnect before expiry resumes, expiry awards the connected opponent a forfeit without adding goals. Unused invites have no age expiry and remain valid until explicit host closure, which invalidates them. Ordinary host disconnect is not explicit room closure.", "depends_on": ["engine"], "satisfies": ["BR-6"] }
+  ],
+  "decisions": [
+    { "id": "viewpoint", "title": "Directions belong to the role, not the screen camera", "status": "accepted", "chosen": "Role-relative controls; normalize internally", "context": "User correction confirmed before planning.", "options": [{ "name": "Role-relative controls; normalize internally", "pros": ["Matches each role's own left and right", "Keeps reveal coordinates consistent"], "cons": ["Must teach the mirrored mapping clearly"] }], "rationale": "Keeper Left meets taker Right. Shared reveal uses the taker camera and labels both original choices.", "satisfies": ["BR-3-A"] },
+    { "id": "delivery", "title": "Local and solo first; invite links later", "status": "accepted", "chosen": "Two releases", "options": [{ "name": "Two releases", "pros": ["Initial game works without a multiplayer backend"], "cons": ["Remote play waits for the later phase"] }], "rationale": "User explicitly requested initial same-device play and future link-based play.", "satisfies": ["BR-2", "BR-5", "BR-6"] },
+    { "id": "randomness", "title": "Simple random computer, not adaptive AI", "status": "proposed", "chosen": "Equal probability for all three choices", "options": [{ "name": "Equal probability for all three choices", "pros": ["Simple and independent", "No hidden advantage from human moves"], "cons": ["No learning or difficulty progression"] }], "rationale": "Implements the requested guessing opponent without adding unrequested difficulty levels.", "satisfies": ["BR-5-A"] },
+    { "id": "starting-draw", "title": "Random starter now; graphical coin toss later", "status": "accepted", "chosen": "One random starter per match, with a later coin visualization", "rationale": "User-directed review answer. The coin decides the starting player, not an extra choice of role.", "satisfies": ["BR-7", "BR-8"] },
+    { "id": "remote-timeout", "title": "Disconnects end in forfeit after a visible 60-second timeout", "status": "accepted", "chosen": "Server-owned deadline with a 60-second reconnect grace period", "rationale": "User-directed review answers confirm the forfeit behavior and a duration of 60 seconds.", "satisfies": ["BR-6-C"] },
+    { "id": "invite-lifetime", "title": "Unused invites persist until explicit host closure", "status": "accepted", "chosen": "No automatic time expiry", "rationale": "User-directed review answer. A transient host disconnect does not close an unused room.", "satisfies": ["BR-6-D"] }
+  ],
+  "open_questions": [
+    { "id": "q-first", "question": "Who takes the first kick?", "priority": "low", "context": "Answered by the user in review; supersedes the original fixed-starter example.", "options": ["Player 1 always starts", "Randomly choose the starting player"], "answer": "As a initial requirement, let it be random. As a later requirement, lets introduce some sort of coin flip (with graphics) that decides", "related": ["BR-7", "BR-8", "starting", "coin-toss"] },
+    { "id": "q-online-disconnect", "question": "For the later online release, what should happen when a player disconnects?", "priority": "medium", "context": "Answered by the user in review. The subsequent duration answer sets the timeout to 60 seconds.", "options": ["Pause and allow reconnection", "Forfeit after a visible timeout"], "answer": "Forfeit after a visible timeout", "related": ["BR-6", "match-service"] },
+    { "id": "q-online-expiry", "question": "How long should an unused invite remain valid?", "priority": "low", "context": "Answered by the user in review. Explicit host closure, not elapsed time, invalidates an unused invite.", "options": ["Until the host closes the room", "A short fixed expiry"], "answer": "Until the host closes the room", "related": ["BR-6"] },
+    { "id": "q-timeout-duration", "question": "How long should the visible reconnect timeout be?", "priority": "medium", "context": "Later release only. Answered by the user in review; the server deadline and visible countdown use this duration.", "options": ["30 seconds", "60 seconds", "120 seconds"], "answer": "60 seconds", "related": ["BR-6-C", "match-service"] }
+  ],
+  "risks": [
+    { "id": "privacy", "risk": "The second player can watch the first player's physical selection on a shared device.", "likelihood": "medium", "impact": "medium", "mitigation": "Explain look-away etiquette; hide committed moves on handover and reject edits after commit. This is casual local privacy, not protection against a malicious device owner.", "satisfies": ["BR-2-B"] },
+    { "id": "mirror", "risk": "Keeper animation is accidentally mirrored twice or not at all.", "likelihood": "medium", "impact": "high", "mitigation": "Keep role-relative moves distinct from physical lanes. Test all nine pairings and visual endpoints from both selection viewpoints and the shared taker camera.", "satisfies": ["BR-3-A", "BR-3-B"] },
+    { "id": "premature-win", "risk": "Unequal kick counts cause an early or sudden-death winner to be declared incorrectly.", "likelihood": "medium", "impact": "high", "mitigation": "Use remaining regulation kicks for clinches; require equal kicks in sudden death. Exhaustively test reachable regulation states.", "satisfies": ["BR-4-B", "BR-4-C"] },
+    { "id": "remote-cheat", "risk": "A future remote client receives a pending opponent direction or resolves its own score.", "likelihood": "medium", "impact": "high", "mitigation": "Server controls seat identity, kick version, locks and resolution. Acknowledge only commit status until both moves exist; reject stale or duplicate changes.", "satisfies": ["BR-6-B"] }
+  ],
+  "milestones": [
+    { "id": "m-engine", "title": "Release 1 foundation - rules and random starter", "target": "First", "includes": ["engine", "random-opponent", "match", "kick", "match-rules", "match-start"] },
+    { "id": "m-local", "title": "Release 1 - responsive game and polished stadium reveal", "target": "After engine", "includes": ["web-ui", "reveal-renderer", "home", "starting", "rules", "taker", "handover", "keeper", "reveal", "switch", "solo", "sudden", "winner", "kick-lifecycle"] },
+    { "id": "m-online", "title": "Later release - private links, 60-second reconnect forfeits and host-controlled invite lifetime", "target": "After release 1", "includes": ["online", "match-service", "remote-round"] },
+    { "id": "m-coin", "title": "Later enhancement - graphical starting-player coin toss", "target": "After release 1; independent of online delivery", "includes": ["coin-toss"] }
+  ],
+  "verification": [
+    { "id": "v-jersey-numbers", "title": "Role-specific jersey back numbers", "type": "manual", "given": "Taker and keeper selection scenes plus local and solo reveals", "when": "Each player's back is visible", "then": "The taker's jersey back shows 14 and the keeper's jersey back shows 1, remaining legible at phone and desktop sizes; numbers follow roles rather than player identity", "satisfies": ["BR-3-C"] },
+    { "id": "v-responsive", "title": "Phone and desktop complete matches", "type": "e2e", "given": "A 360px-wide phone viewport and a 1280px-wide desktop viewport", "when": "Players complete local and solo matches", "then": "Controls, score, role prompts, history and results remain visible and operable without horizontal scrolling", "satisfies": ["BR-1-A"] },
+    { "id": "v-private", "title": "Lock and handover privacy", "type": "e2e", "given": "A local kick awaiting choices", "when": "The taker selects each supported direction and commits, then the keeper becomes ready", "then": "Handover and keeper views reveal no taker direction; back navigation and repeat commits cannot modify the locked move", "satisfies": ["BR-2-A", "BR-2-B"] },
+    { "id": "v-matrix", "title": "All nine role-relative pairings", "type": "unit", "given": "The Cartesian product of three taker and three keeper directions", "when": "The engine resolves every pairing", "then": "Only Left/Right, Right/Left and Middle/Middle are saves; the remaining six are goals", "satisfies": ["BR-3-A"] },
+    { "id": "v-reveal", "title": "Polished stadium animation, not ASCII", "type": "manual", "given": "All nine pairings and both player identities as taker on phone and desktop", "when": "Both moves lock", "then": "A vector stadium with recognizable keeper, ball flight and dive or block reveals the result; goals ripple the net and saves show glove impact. Endpoints match normalized lanes; labels and Goal/Save remain readable; nothing reveals early. Reduced-motion mode retains a static final scene and text", "satisfies": ["BR-3-B"] },
+    { "id": "v-turns", "title": "Role and history consistency", "type": "unit", "given": "A fresh match", "when": "Each kick resolves once and the match continues", "then": "Taker identity alternates, each history belongs to its taker, and scores equal goals in the resolved history", "satisfies": ["BR-4-A"] },
+    { "id": "v-clinch", "title": "All reachable regulation prefixes", "type": "unit", "given": "Every reachable goal/save history prefix of up to ten alternating regulation kicks", "when": "Winner evaluation runs after each kick", "then": "It ends exactly when either score exceeds the other score plus that player's remaining regulation kicks; terminal matches accept no further kicks", "satisfies": ["BR-4-B"] },
+    { "id": "v-sudden", "title": "Paired sudden-death decisions", "type": "unit", "given": "A tie after five kicks each", "when": "One scores first in sudden death and the reply scores or is saved", "then": "No winner is declared at unequal kick counts; matching outcomes continue another pair, different outcomes declare the leader after equal kicks", "satisfies": ["BR-4-C"] },
+    { "id": "v-random", "title": "Independent random moves", "type": "unit", "given": "An injected random source covering each of three equal probability intervals and both computer roles", "when": "The human move varies while random input stays fixed", "then": "All three computer directions are reachable and the chosen direction never changes based on the human move; solo has no handover", "satisfies": ["BR-5-A"] },
+    { "id": "v-parity", "title": "One engine across modes", "type": "integration", "given": "The same committed move history in solo and local modes", "when": "Both modes resolve the history", "then": "Results, scores, alternating roles, early victory and sudden-death decisions match exactly", "satisfies": ["BR-5-B"] },
+    { "id": "v-invite", "title": "Later: create and join a private room", "type": "e2e", "given": "Two independent browser sessions", "when": "One creates a link and the other joins it", "then": "Exactly two seats join the same match and receive consistent role assignments", "satisfies": ["BR-6-A"] },
+    { "id": "v-remote", "title": "Later: hidden commits and authoritative results", "type": "integration", "given": "Two joined remote players", "when": "Only one commits, then both commit, including duplicate or stale requests", "then": "No pending opponent direction is exposed; each kick resolves once; both clients receive the same versioned choices, score, roles and outcome", "satisfies": ["BR-6-B"] },
+    { "id": "v-starter", "title": "Either player starts, sampled once", "type": "unit", "given": "Controlled random inputs selecting either player in local and solo modes", "when": "A new match initializes, then its view remounts or its announcement repeats", "then": "The announced starter and initial roles agree; computer-first solo works; no redraw occurs within the same match", "satisfies": ["BR-7-A"] },
+    { "id": "v-coin", "title": "Later: coin face and starting player agree", "type": "e2e", "given": "Both controlled toss outcomes with player-to-face mapping announced", "when": "The graphical coin flips and settles, then its animation is replayed", "then": "Settled face, starter announcement and initial roles agree and remain fixed; reduced motion shows the same settled outcome", "satisfies": ["BR-8-A"] },
+    { "id": "v-timeout", "title": "Later: visible 60-second timeout and server-owned forfeit", "type": "integration", "given": "An active remote match with one player detected as disconnected at server time T and a deadline of T + 60 seconds", "when": "That player reconnects at T + 59 seconds, or remains disconnected at T + 60 seconds", "then": "Both views show the server-derived 60-second countdown; reconnecting at 59 seconds resumes without revealing moves or forfeiting; staying disconnected at 60 seconds awards the connected opponent a forfeit exactly once without adding a goal; refresh cannot extend the deadline", "satisfies": ["BR-6-C"] },
+    { "id": "v-invite-lifetime", "title": "Later: invite lives until host closes room", "type": "integration", "given": "An unused private invite and its host room", "when": "Time advances or the host temporarily disconnects, then the host explicitly closes the room", "then": "Elapsed time and transient disconnection do not expire the unused invite; explicit closure invalidates it and subsequent visitors see the closed-room message", "satisfies": ["BR-6-D"] }
+  ]
+}

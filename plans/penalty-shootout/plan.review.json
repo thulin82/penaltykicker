@@ -1,0 +1,12 @@
+{
+  "reqplan_review": 1,
+  "plan": "Penalty shoot-out",
+  "plan_file": "plan.json",
+  "verdict": "approve",
+  "summary": "Approved by the user on 2026-11-13. No further changes requested.",
+  "comments": [],
+  "answers": [],
+  "coverage": { "percent": 100, "uncovered": [] },
+  "open_issues": [],
+  "synthetic_requirements": []
+}

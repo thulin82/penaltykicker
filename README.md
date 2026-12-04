@@ -5,7 +5,7 @@ two-player play and a solo opponent that guesses independently at random.
 
 ## Run
 
-Requires Node.js 22.12+ (or 20.19+).
+Requires Node.js 22.13+ (or 20.19+).
 
 ```powershell
 npm install
@@ -13,8 +13,8 @@ npm run dev
 ```
 
 Open the URL printed by Vite. For a production bundle, run `npm run build`;
-`npm run preview` serves that bundle locally. Run `npm test` for the game-rule
-and graphical-coordinate tests.
+`npm run preview` serves that bundle locally. Run `npm run lint` for static
+checks and `npm test` for the game-rule and graphical-coordinate tests.
 
 ## Project plans
 

@@ -1,0 +1,98 @@
+{
+  "source": "brief",
+  "note": "Drafted from the user's game brief and clarifications, including their explicit visual-plan review on 2026-11-10. The workspace is empty; this is a new application.",
+  "review_brief": "I want the graphical reveal to be much more impressive than some ascii art\n\nWho takes the first kick? As a initial requirement, let it be random. As a later requirement, lets introduce some sort of coin flip (with graphics) that decides\n\nDisconnects: Forfeit after a visible timeout\n\nUnused invites: Until the host closes the room\n\nFurther review: The text \"YOUR LEFT MIDDLE YOUR RIGHT\" doesn't look good, remove it\n\nReconnect timeout: 60 seconds",
+  "brief": "Using the reqplan skill I would like to create an application that creates a football (soccer) penalty game that basically works like paper-rock-scissors, before each round of the game the two players select either right-middle-left for their respective player/goalkeeper (you take turns) and then a small graphical bit shows both players if a goal was made or saves. It works like normal penalty shoot-out, 5 turns each, while switching beteeen goalkeeper and penalty taker. You should also be able to play alone, against \"the AI\" that just guesses their moves\n\nClarifications:\n- Initial on the same device, but as a further requirement it should be able to play against each other using some sort of link system.\n- A responsive web app that works on phones and computers.\n  - Standard shoot-out rules: end early when one player cannot catch up, and sudden death if tied after five kicks each.\n- BR-3 should not be from the same viewpoint, but from the goalkeeps/penalty taker viewpoint, so actually if taker selects right, and keeper selects left, then that's a save",
+  "confirmed": true,
+  "requirements": [
+    {
+      "id": "BR-1",
+      "title": "Responsive browser game",
+      "statement": "Players must be able to play the game in a web browser on phones and computers.",
+      "normative_strength": "must",
+      "verification_note": "Complete a solo game and a local two-player game at phone and desktop viewport sizes; confirm all controls and results are usable.",
+      "acceptance_criteria": [
+        { "id": "BR-1-A", "text": "The game supports phone and desktop layouts without losing essential controls, scores, or result information." }
+      ]
+    },
+    {
+      "id": "BR-2",
+      "title": "Local two-player hidden choices",
+      "statement": "Two people must be able to play on one device, privately selecting Left, Middle, or Right for their current taker or goalkeeper role before each kick.",
+      "normative_strength": "must",
+      "verification_note": "Play both roles on one device. Lock the first choice, hand over the device, and confirm the second player cannot see it before committing.",
+      "acceptance_criteria": [
+        { "id": "BR-2-A", "text": "Each kick accepts one Left, Middle, or Right choice from the taker and one from the goalkeeper." },
+        { "id": "BR-2-B", "text": "A committed choice is concealed during handover and cannot be changed after commitment; both choices are revealed only after both are committed." }
+      ]
+    },
+    {
+      "id": "BR-3",
+      "title": "Direction-based resolution and graphical reveal",
+      "statement": "Each player must choose from their own role's viewpoint. The game must resolve a save when taker Right meets keeper Left, taker Left meets keeper Right, or both choose Middle, and a goal otherwise, then show a short graphical reveal of both moves and the result.",
+      "normative_strength": "must",
+      "verification_note": "Exercise all nine direction pairings and confirm three saves and six goals. Check both choices and the outcome are visible in the reveal.",
+      "acceptance_criteria": [
+        { "id": "BR-3-A", "text": "Directions are relative to each player's own viewpoint: taker Right and keeper Left is a save, taker Left and keeper Right is a save, and Middle and Middle is a save; all other pairings are goals. Keep direction labels in the choice controls rather than overlaying YOUR LEFT / MIDDLE / YOUR RIGHT on the pitch graphic." },
+        { "id": "BR-3-B", "text": "After both choices are committed, a polished animated stadium scene, not ASCII art, shows a football shot, a recognizable goalkeeper moving or diving, goal-net or save-impact feedback, and an explicit Goal or Save result." },
+        { "id": "BR-3-C", "text": "The penalty taker's jersey shows number 14 on the back, and the goalkeeper's jersey shows number 1 on the back wherever each back is visible, including the respective role-selection scenes." }
+      ]
+    },
+    {
+      "id": "BR-4",
+      "title": "Standard penalty shoot-out",
+      "statement": "Players must alternate taker and goalkeeper roles, with up to five regulation kicks each, standard early victory, and paired sudden death when regulation ends tied.",
+      "normative_strength": "must",
+      "verification_note": "Check alternating roles and kick history, an early clinch, a regulation winner, and tied regulation followed by sudden death. Confirm sudden death is decided only after equal kicks.",
+      "acceptance_criteria": [
+        { "id": "BR-4-A", "text": "The players alternate taking kicks; the score, current roles, and each player's kick outcomes are visible." },
+        { "id": "BR-4-B", "text": "During regulation the match ends as soon as the trailing player cannot equal the leader with remaining regulation kicks." },
+        { "id": "BR-4-C", "text": "If tied after five kicks each, the match continues in sudden-death pairs until the scores differ after both players have taken the same number of kicks; a final winner is shown." }
+      ]
+    },
+    {
+      "id": "BR-5",
+      "title": "Solo opponent with random moves",
+      "statement": "A person must be able to play alone against a computer opponent that randomly guesses its direction as both taker and goalkeeper, under the same game rules.",
+      "normative_strength": "must",
+      "verification_note": "Play a solo match through both roles. Verify the computer selects independently from all three directions without consulting the human's selected direction.",
+      "acceptance_criteria": [
+        { "id": "BR-5-A", "text": "Solo mode replaces the second human with independent random Left, Middle, or Right choices and requires no device handover." },
+        { "id": "BR-5-B", "text": "Solo mode uses the same resolution, role alternation, scoring, early victory, and sudden-death rules as local two-player mode." }
+      ]
+    },
+    {
+      "id": "BR-6",
+      "title": "Future invite-link multiplayer",
+      "statement": "A later release must let two people play the same game on separate devices by creating and sharing a private game link.",
+      "normative_strength": "must",
+      "verification_note": "In the later release, create a game on one device, join its link on another, commit hidden moves, and confirm both devices show identical results and scores.",
+      "acceptance_criteria": [
+        { "id": "BR-6-A", "text": "A host can create a game link and a second player can use it to join the same two-player match." },
+        { "id": "BR-6-B", "text": "Remote choices stay hidden until both are committed, and both devices share authoritative role, score, and result updates under the same shoot-out rules." },
+        { "id": "BR-6-C", "text": "When one player disconnects, a visible 60-second countdown allows reconnection; if that player remains disconnected when it expires, the server ends the match as a forfeit and declares the connected opponent the winner." },
+        { "id": "BR-6-D", "text": "An unused invite remains valid until the host explicitly closes its room; closing the room invalidates the invite and a visitor sees a clear closed-room message." }
+      ]
+    },
+    {
+      "id": "BR-7",
+      "title": "Random starting player in release 1",
+      "statement": "Each new local or solo match must randomly select which player takes the first kick and clearly announce that player before choices begin.",
+      "normative_strength": "must",
+      "verification_note": "Control the random input to exercise either player starting in local and solo modes. Confirm the announcement and first role assignment agree and the draw happens only once per new match.",
+      "acceptance_criteria": [
+        { "id": "BR-7-A", "text": "Either player can be randomly selected to take the first kick in local and solo modes; the selected starter is shown before the first private choice and remains fixed for that match." }
+      ]
+    },
+    {
+      "id": "BR-8",
+      "title": "Later graphical coin toss",
+      "statement": "A later release must replace the plain starting-player draw with a graphical coin flip that determines and announces who takes the first kick.",
+      "normative_strength": "must",
+      "verification_note": "Exercise both coin outcomes and confirm the animated coin face, announced starter and initial roles agree. Replaying a visual must never draw a different starter for the same match.",
+      "acceptance_criteria": [
+        { "id": "BR-8-A", "text": "Before the first choice, an animated coin flip determines which player starts, then shows the resulting face and starting player; the settled result stays fixed for that match." }
+      ]
+    }
+  ]
+}
