@@ -54,6 +54,12 @@ Local choice concealment is for casual pass-and-play, not protection against
 someone inspecting the browser's memory or watching the other player's hands.
 No accounts, analytics, external assets or backend are required.
 
+## Contributing and policies
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and pull request guidance,
+the [Code of Conduct](CODE_OF_CONDUCT.md), and the [Security Policy](SECURITY.md).
+This project is distributed under the [MIT License](LICENSE).
+
 ## Later phases (not implemented in release 1)
 
 Private invite-link multiplayer with server-authoritative hidden moves and
